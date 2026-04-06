@@ -1,27 +1,37 @@
 import bcrypt from "bcryptjs";
 import { db, usersTable, transactionsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { v4 as uuidv4 } from "uuid";
 import { encryptAES, signData } from "./crypto.js";
 import { addBlock } from "./blockchain.js";
 import { logger } from "./logger.js";
 
 export async function seedDemoData(): Promise<void> {
-  const existing = await db.select().from(usersTable).limit(1);
-  if (existing.length > 0) return;
+  const existingTxns = await db.select().from(transactionsTable).limit(1);
+  if (existingTxns.length > 0) return;
 
   logger.info("Seeding demo data...");
 
   const passwordHash = await bcrypt.hash("password123", 12);
 
-  const [alice, bob, carol] = await db
+  await db
     .insert(usersTable)
     .values([
       { username: "alice", email: "alice@securepay.bank", passwordHash, branch: "North Branch", balance: "15000.00" },
       { username: "bob", email: "bob@securepay.bank", passwordHash, branch: "South Branch", balance: "8500.00" },
       { username: "carol", email: "carol@securepay.bank", passwordHash, branch: "East Branch", balance: "22000.00" },
     ])
-    .returning();
+    .onConflictDoNothing();
+
+  const allUsers = await db.select().from(usersTable);
+  const alice = allUsers.find((u) => u.username === "alice")!;
+  const bob = allUsers.find((u) => u.username === "bob")!;
+  const carol = allUsers.find((u) => u.username === "carol")!;
+
+  if (!alice || !bob || !carol) {
+    logger.warn("Could not find demo users — skipping transaction seeding");
+    return;
+  }
 
   const txns = [
     { sender: alice, recipient: bob, amount: 500, note: "Monthly branch transfer" },
@@ -74,7 +84,16 @@ export async function seedDemoData(): Promise<void> {
       status: "completed",
       blockIndex: block.index,
     });
+
+    await db
+      .update(usersTable)
+      .set({ balance: sql`${usersTable.balance} - ${txn.amount}` })
+      .where(eq(usersTable.id, txn.sender.id));
+    await db
+      .update(usersTable)
+      .set({ balance: sql`${usersTable.balance} + ${txn.amount}` })
+      .where(eq(usersTable.id, txn.recipient.id));
   }
 
-  logger.info("Demo data seeded: 3 users, 4 transactions");
+  logger.info("Demo data seeded: 4 transactions");
 }
