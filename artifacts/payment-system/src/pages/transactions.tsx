@@ -11,6 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 export default function Transactions() {
   const { data: transactions, isLoading } = useGetTransactions({ limit: 100 }, { query: { queryKey: getGetTransactionsQueryKey({ limit: 100 }) } });
