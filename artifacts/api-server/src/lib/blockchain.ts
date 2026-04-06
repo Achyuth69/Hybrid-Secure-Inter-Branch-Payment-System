@@ -18,8 +18,19 @@ export interface Block {
   nonce: number;
 }
 
+function stableStringify(obj: unknown): string {
+  if (obj === null || typeof obj !== "object" || Array.isArray(obj)) {
+    return JSON.stringify(obj);
+  }
+  const sorted = Object.keys(obj as Record<string, unknown>)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${stableStringify((obj as Record<string, unknown>)[key])}`)
+    .join(",");
+  return `{${sorted}}`;
+}
+
 function calculateHash(index: number, timestamp: string, data: BlockData, previousHash: string, nonce: number): string {
-  return hashData(`${index}${timestamp}${JSON.stringify(data)}${previousHash}${nonce}`);
+  return hashData(`${index}${timestamp}${stableStringify(data)}${previousHash}${nonce}`);
 }
 
 async function getLatestBlock(): Promise<Block | null> {

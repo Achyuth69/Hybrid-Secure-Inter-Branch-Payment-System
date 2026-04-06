@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Shield, ShieldAlert, Key, Zap, Crosshair, AlertTriangle, Fingerprint, CheckCircle2, ShieldOff, Skull } from "lucide-react";
+import { Shield, ShieldAlert, Key, Zap, Crosshair, AlertTriangle, Fingerprint, CheckCircle2, ShieldOff, Skull, Activity } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format } from "date-fns";
