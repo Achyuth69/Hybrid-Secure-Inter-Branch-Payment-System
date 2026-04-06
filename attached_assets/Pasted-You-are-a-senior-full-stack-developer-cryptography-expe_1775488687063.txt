@@ -1,0 +1,88 @@
+You are a senior full-stack developer, cryptography expert, and banking systems architect.
+
+Build a COMPLETE, RUNNABLE project titled:
+
+"Hybrid Secure Inter-Branch Payment System using AES, RSA, Digital Signature, and Blockchain Logging"
+
+-----------------------------------
+🎯 GOAL
+-----------------------------------
+Simulate secure bank transactions between branches using real-world cryptographic techniques.
+
+-----------------------------------
+🏗️ TECH STACK
+-----------------------------------
+Frontend:
+- React + Tailwind CSS (modern dashboard UI)
+
+Backend:
+- Python FastAPI
+
+Database:
+- SQLite
+
+-----------------------------------
+🔐 SECURITY FEATURES
+-----------------------------------
+1. AES encryption for transaction data
+2. RSA encryption for key exchange
+3. Digital signatures (RSA + SHA-256)
+4. Hashing using SHA-256
+5. JWT authentication
+6. Replay attack protection (UUID + timestamp)
+
+-----------------------------------
+⛓️ BLOCKCHAIN
+-----------------------------------
+- Custom blockchain class
+- Each transaction stored as a block
+- Fields: index, timestamp, data, previous_hash, hash
+- Chain validation function
+
+-----------------------------------
+💸 FEATURES
+-----------------------------------
+- User registration/login
+- Send money between users
+- Transaction history
+- Blockchain viewer
+- Basic fraud detection (flag high-value transactions)
+- Attack simulation (tampering + replay detection)
+
+-----------------------------------
+📡 API ENDPOINTS
+-----------------------------------
+- /register
+- /login
+- /send-money
+- /transactions
+- /blockchain
+
+-----------------------------------
+🎨 UI PAGES
+-----------------------------------
+- Login page
+- Dashboard
+- Send money form
+- Transaction history
+- Blockchain explorer
+
+-----------------------------------
+📦 OUTPUT
+-----------------------------------
+- Full project folder structure
+- All code files
+- Requirements.txt
+- Run instructions
+- No errors
+- Ready to run locally or on Replit
+
+-----------------------------------
+⚡ IMPORTANT
+-----------------------------------
+- Keep code simple and working
+- Avoid over-complexity
+- Ensure project runs successfully
+- Focus on demo-ready system
+
+Build everything step-by-step with clear explanations.

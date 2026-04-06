@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Hybrid Secure Inter-Branch Payment System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: payments
+    description: Payment operations
+  - name: transactions
+    description: Transaction history
+  - name: blockchain
+    description: Blockchain ledger
+  - name: security
+    description: Security and attack simulation
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +33,514 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "200":
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user info
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserInfo"
+
+  /auth/users:
+    get:
+      operationId: listUsers
+      tags: [auth]
+      summary: List all users (for sending money)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserSummary"
+
+  /send-money:
+    post:
+      operationId: sendMoney
+      tags: [payments]
+      summary: Send money to another user
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMoneyBody"
+      responses:
+        "200":
+          description: Transaction completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionResult"
+        "400":
+          description: Bad request or fraud detected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /transactions:
+    get:
+      operationId: getTransactions
+      tags: [transactions]
+      summary: Get transaction history for current user
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Transaction history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  /transactions/summary:
+    get:
+      operationId: getTransactionSummary
+      tags: [transactions]
+      summary: Get transaction summary stats for dashboard
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionSummary"
+
+  /blockchain:
+    get:
+      operationId: getBlockchain
+      tags: [blockchain]
+      summary: Get full blockchain ledger
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Blockchain blocks
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockchainResponse"
+
+  /blockchain/validate:
+    get:
+      operationId: validateBlockchain
+      tags: [blockchain]
+      summary: Validate the integrity of the blockchain
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockchainValidation"
+
+  /security/keys:
+    get:
+      operationId: getPublicKeys
+      tags: [security]
+      summary: Get server RSA public key
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Public key info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicKeyInfo"
+
+  /security/simulate-attack:
+    post:
+      operationId: simulateAttack
+      tags: [security]
+      summary: Simulate a security attack for demonstration
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttackSimulationBody"
+      responses:
+        "200":
+          description: Attack simulation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttackSimulationResult"
+
+  /security/fraud-alerts:
+    get:
+      operationId: getFraudAlerts
+      tags: [security]
+      summary: Get flagged fraud alerts
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Fraud alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FraudAlert"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        detail:
+          type: string
+      required: [error]
+
+    RegisterBody:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        email:
+          type: string
+        branch:
+          type: string
+      required: [username, password, email]
+
+    LoginBody:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required: [username, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/UserInfo"
+      required: [token, user]
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        branch:
+          type: string
+        balance:
+          type: number
+        createdAt:
+          type: string
+      required: [id, username, email, balance]
+
+    UserSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        branch:
+          type: string
+      required: [id, username]
+
+    SendMoneyBody:
+      type: object
+      properties:
+        recipientId:
+          type: integer
+        amount:
+          type: number
+        note:
+          type: string
+      required: [recipientId, amount]
+
+    TransactionResult:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        status:
+          type: string
+        amount:
+          type: number
+        encryptedData:
+          type: string
+        signature:
+          type: string
+        blockIndex:
+          type: integer
+        fraudWarning:
+          type: boolean
+        fraudReason:
+          type: string
+        timestamp:
+          type: string
+      required: [transactionId, status, amount, blockIndex, timestamp]
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        transactionId:
+          type: string
+        senderId:
+          type: integer
+        senderName:
+          type: string
+        recipientId:
+          type: integer
+        recipientName:
+          type: string
+        amount:
+          type: number
+        note:
+          type: string
+        encryptedData:
+          type: string
+        signature:
+          type: string
+        signatureValid:
+          type: boolean
+        fraudFlag:
+          type: boolean
+        fraudReason:
+          type: string
+        status:
+          type: string
+        blockIndex:
+          type: integer
+        timestamp:
+          type: string
+      required: [id, transactionId, senderId, recipientId, amount, status, timestamp]
+
+    TransactionSummary:
+      type: object
+      properties:
+        totalSent:
+          type: number
+        totalReceived:
+          type: number
+        transactionCount:
+          type: integer
+        flaggedCount:
+          type: integer
+        balance:
+          type: number
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+      required: [totalSent, totalReceived, transactionCount, flaggedCount, balance]
+
+    Block:
+      type: object
+      properties:
+        index:
+          type: integer
+        timestamp:
+          type: string
+        data:
+          type: object
+        previousHash:
+          type: string
+        hash:
+          type: string
+        nonce:
+          type: integer
+      required: [index, timestamp, data, previousHash, hash]
+
+    BlockchainResponse:
+      type: object
+      properties:
+        blocks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Block"
+        length:
+          type: integer
+        isValid:
+          type: boolean
+      required: [blocks, length, isValid]
+
+    BlockchainValidation:
+      type: object
+      properties:
+        isValid:
+          type: boolean
+        blocksChecked:
+          type: integer
+        invalidBlocks:
+          type: array
+          items:
+            type: integer
+        message:
+          type: string
+      required: [isValid, blocksChecked, invalidBlocks, message]
+
+    PublicKeyInfo:
+      type: object
+      properties:
+        publicKey:
+          type: string
+        algorithm:
+          type: string
+        keySize:
+          type: integer
+        fingerprint:
+          type: string
+      required: [publicKey, algorithm, keySize]
+
+    AttackSimulationBody:
+      type: object
+      properties:
+        attackType:
+          type: string
+          enum: [mitm, replay, tampering]
+        transactionId:
+          type: string
+      required: [attackType]
+
+    AttackSimulationResult:
+      type: object
+      properties:
+        attackType:
+          type: string
+        detected:
+          type: boolean
+        description:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        mitigationApplied:
+          type: string
+      required: [attackType, detected, description, steps, mitigationApplied]
+
+    FraudAlert:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        reason:
+          type: string
+        amount:
+          type: number
+        timestamp:
+          type: string
+        senderName:
+          type: string
+        recipientName:
+          type: string
+      required: [transactionId, reason, amount, timestamp]
