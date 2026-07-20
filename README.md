@@ -1,4 +1,4 @@
-# Hybrid Secure Inter-Branch Payment System
+# Secure-Distributed-Banking-System-with-Multi-Layer-Cryptographic-Protection
 
 A production-aligned, full-stack payment platform demonstrating a multi-layer cryptographic security architecture. Combines AES-256-CBC symmetric encryption, RSA-2048 digital signatures, SHA-256 proof-of-work blockchain logging, nonce-based replay attack prevention, and real-time heuristic fraud detection — all in a single deployable application.
 
