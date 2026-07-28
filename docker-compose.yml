@@ -1,0 +1,67 @@
+version: "3.9"
+
+services:
+  # ─── PostgreSQL Database ──────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRES_DB: banking
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ─── DB Migration (runs once, then exits) ────────────────────────────────
+  # Uses the deps stage which has pnpm + all node_modules installed.
+  migrate:
+    build:
+      context: .
+      target: deps
+    working_dir: /app
+    command: >
+      sh -c "pnpm --filter @workspace/db run push"
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-changeme}@db:5432/banking
+      NODE_ENV: production
+    # Mount the lib sources so drizzle-kit can read the schema
+    volumes:
+      - ./lib:/app/lib:ro
+      - ./tsconfig.base.json:/app/tsconfig.base.json:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ─── App (nginx + Node API + static frontend) ────────────────────────────
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        PORT: "21998"
+        BASE_PATH: "/"
+        NODE_ENV: "production"
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:80"
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-changeme}@db:5432/banking
+      PORT: "8080"
+      SESSION_SECRET: ${SESSION_SECRET:?SESSION_SECRET must be set in .env}
+      NODE_ENV: production
+      # Optional: set this if your frontend is on a different domain than the API
+      # CORS_ORIGIN: https://app.example.com
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:

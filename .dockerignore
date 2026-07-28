@@ -1,0 +1,54 @@
+# .dockerignore — keeps Docker build context lean and fast
+
+# Dependencies (rebuilt inside Docker)
+node_modules
+**/node_modules
+
+# Build outputs (rebuilt inside Docker)
+dist
+**/dist
+.expo
+.expo-shared
+**/.expo
+**/.expo-shared
+
+# TypeScript build info
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# Environment secrets
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Editor / IDE
+.vscode
+.idea
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git
+.gitignore
+
+# Replit-specific
+.cache
+.local
+.replit
+.replitignore
+replit.md
+
+# Test / coverage
+coverage
+
+# Compiled Java files (not part of the web app)
+*.class
+
+# Logs
+*.log
+npm-debug.log
+yarn-error.log

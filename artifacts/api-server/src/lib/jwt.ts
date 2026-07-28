@@ -1,6 +1,14 @@
 import jwt from "jsonwebtoken";
 
-const SECRET = process.env["SESSION_SECRET"] ?? "hybrid-secure-payment-secret-2024";
+const envSecret = process.env["SESSION_SECRET"];
+
+if (!envSecret && process.env["NODE_ENV"] === "production") {
+  throw new Error(
+    "SESSION_SECRET environment variable is required in production.",
+  );
+}
+
+const SECRET = envSecret ?? "hybrid-secure-payment-secret-dev-only";
 
 export interface JwtPayload {
   userId: number;
